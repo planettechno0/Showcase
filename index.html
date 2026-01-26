@@ -468,6 +468,7 @@
         // Render Products
         function render() {
             gridElement.innerHTML = '';
+            const fragment = document.createDocumentFragment();
             
             products.forEach(product => {
                 const card = document.createElement('article');
@@ -490,8 +491,12 @@
                         <span class="card-btn">مشاهده جزئیات &larr;</span>
                     </div>
                 `;
-                gridElement.appendChild(card);
+                // Optimization: Append to fragment instead of direct DOM manipulation
+                fragment.appendChild(card);
             });
+
+            // Single reflow
+            gridElement.appendChild(fragment);
         }
 
         // Modal Functions
