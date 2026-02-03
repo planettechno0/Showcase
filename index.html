@@ -279,6 +279,21 @@
         <div id="product-grid" class="grid">
             <!-- Products will be injected here via JS -->
         </div>
+
+        <template id="card-template">
+            <article class="card">
+                <div class="card-image-wrapper">
+                    <img src="" alt="" class="card-image" loading="lazy">
+                </div>
+                <div class="card-content">
+                    <div>
+                        <h3 class="card-title"></h3>
+                        <p class="card-desc"></p>
+                    </div>
+                    <span class="card-btn">مشاهده جزئیات &larr;</span>
+                </div>
+            </article>
+        </template>
     </main>
 
     <!-- Modal Structure -->
@@ -464,34 +479,37 @@
         const modalImg = document.getElementById('modal-img');
         const modalTitle = document.getElementById('modal-title');
         const modalDesc = document.getElementById('modal-desc');
+        const cardTemplate = document.getElementById('card-template');
 
         // Render Products
         function render() {
             gridElement.innerHTML = '';
+            const fragment = document.createDocumentFragment();
             
             products.forEach(product => {
-                const card = document.createElement('article');
-                card.className = 'card';
+                const clone = cardTemplate.content.cloneNode(true);
+                const card = clone.querySelector('.card');
+
                 card.onclick = () => openModal(product);
                 
+                const img = card.querySelector('.card-image');
+                img.src = product.image;
+                img.alt = product.name;
+
                 // Fallback to local image if CDN fails
                 const fallbackImage = `img/${product.filename}`;
-                const onerror = `this.onerror=null;this.src='${fallbackImage}';`;
+                img.onerror = function() {
+                    this.onerror = null;
+                    this.src = fallbackImage;
+                };
                 
-                card.innerHTML = `
-                    <div class="card-image-wrapper">
-                        <img src="${product.image}" alt="${product.name}" class="card-image" loading="lazy" onerror="${onerror}">
-                    </div>
-                    <div class="card-content">
-                        <div>
-                            <h3 class="card-title">${product.name}</h3>
-                            <p class="card-desc">${product.description}</p>
-                        </div>
-                        <span class="card-btn">مشاهده جزئیات &larr;</span>
-                    </div>
-                `;
-                gridElement.appendChild(card);
+                card.querySelector('.card-title').textContent = product.name;
+                card.querySelector('.card-desc').textContent = product.description;
+
+                fragment.appendChild(clone);
             });
+
+            gridElement.appendChild(fragment);
         }
 
         // Modal Functions
